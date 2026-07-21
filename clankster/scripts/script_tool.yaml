@@ -1,0 +1,29 @@
+meta:
+  name: script tool runs python with --approve-all
+  description: >
+    with --approve-all the script tool runs the model's Python 3 code end to end: the compiled
+    clank binary writes the code to a temp .py file and executes python3, capturing its output.
+    The script both prints a line and writes a file in the project dir, proving the interpreter
+    actually ran (the stub is body-blind, so the file side effect, not the tool_result, is the
+    real proof). Turn 2 is the model's final answer. Requires python3 on PATH (CI images have it).
+
+# Turn 1 asks to run a Python program; turn 2 is the final answer once the tool result comes back.
+model_turns:
+  - tool_calls:
+      - name: script
+        input:
+          code: "import pathlib; print('script tool ran'); pathlib.Path('script-made.txt').write_text('ok')"
+  - text: "Done, the script printed its line and wrote script-made.txt."
+
+steps:
+  # --approve-all maps the script `ask` to `allow`, so the interpreter actually runs.
+  - name: run a python script with --approve-all
+    args: ["run", "--approve-all", "--prompt", "run a python script that prints a line and writes a file"]
+    expect:
+      exit_code: 0
+      request_count: 2
+      stdout_contains: "wrote script-made.txt"
+      files:
+        # python3 ran in the project cwd and created this file, end-to-end proof of execution.
+        - { path: script-made.txt, root: project, exists: true }
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

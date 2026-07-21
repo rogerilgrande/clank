@@ -1,0 +1,28 @@
+meta:
+  name: script denied in a headless run
+  description: >
+    a headless run without --approve-all denies the script tool (the non-interactive approver
+    cannot ask), so the model sees the denial, finishes, and the run exits 0. The interpreter is
+    never spawned. Mirrors the shell denial path for the second program-running tool; the
+    universal no-panic guard applies.
+
+# Turn 1 asks to run a script; it is denied (never executed), and the model sees the denial
+# tool_result. Turn 2 is the final answer, echoing that it was blocked.
+model_turns:
+  - tool_calls:
+      - name: script
+        input:
+          code: "print('should not run')"
+  - text: "I could not run the script; it was blocked by the approval gate."
+
+steps:
+  # No --approve-all: the script call is denied. The run still completes (the model reacts to the
+  # denial and answers), so it exits 0.
+  - name: run a script without approval
+    args: ["run", "--prompt", "run a python script for me"]
+    expect:
+      exit_code: 0
+      request_count: 2
+      stdout_contains: "blocked by the approval gate"
+      stderr_contains: "denied"
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

@@ -1,0 +1,25 @@
+---
+source: src/tools/script.rs
+expression: "serde_json::to_string_pretty(&schema).unwrap()"
+---
+{
+  "name": "script",
+  "description": "Run a Python 3 program directly (preferred over `shell` for computation, parsing, or multi-step logic). Your `code` is written to a temporary .py file and executed with python3. The full standard library is available; there is NO third-party package installation (no pip, no network fetch of packages). Output is captured; use print() to return results. It runs with the user's privileges and has NO network or filesystem sandboxing, so it is MORE capable than a single shell command, not less, and may require the user's approval before it runs. `timeout_secs` defaults to 120 and is capped at 600; a non-zero exit code is returned normally (read it and react); it is not an error.",
+  "input_schema": {
+    "properties": {
+      "code": {
+        "description": "The Python 3 source to run. It is written to a temporary .py file and executed with python3; use print() to return results. Full standard library, no third-party packages.",
+        "type": "string"
+      },
+      "timeout_secs": {
+        "description": "Wall-clock timeout in seconds (default 120, capped at 600). The interpreter is killed if it exceeds this.",
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "type": "object"
+  }
+}
