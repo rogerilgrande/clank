@@ -1,0 +1,86 @@
+---
+source: src/tools/mod.rs
+expression: json
+---
+[
+  {
+    "name": "list_files",
+    "description": "List the entries in a directory, non-recursively, one per line as `name<TAB>size_in_bytes`, with directories marked by a trailing `/`. `path` defaults to the working directory and may be relative to it or absolute.",
+    "input_schema": {
+      "properties": {
+        "path": {
+          "description": "Directory to list; relative to the working directory or absolute. Defaults to the working directory.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "read_file",
+    "description": "Read a text file and return its UTF-8 contents. `path` may be relative to the working directory or absolute. Binary (non-UTF-8) files are rejected; very large files are returned truncated.",
+    "input_schema": {
+      "properties": {
+        "path": {
+          "description": "File to read; relative to the working directory or absolute.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "create_file",
+    "description": "Create a new file at `path` (relative to the working directory or absolute) containing `content`, creating parent directories as needed. Refuses to overwrite an existing file; choose a new path.",
+    "input_schema": {
+      "properties": {
+        "content": {
+          "description": "The full contents to write to the new file.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Path of the new file; relative to the working directory or absolute.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "edit_file",
+    "description": "Edit an existing file by replacing an exact substring. `old_string` must match the file's contents EXACTLY, including whitespace and indentation. If it is not found, the edit fails (read the file first and copy the text verbatim). If it appears more than once, the edit fails unless `replace_all` is true; otherwise include enough surrounding context to make `old_string` unique. Use create_file to make a new file.",
+    "input_schema": {
+      "properties": {
+        "new_string": {
+          "description": "The text to replace it with.",
+          "type": "string"
+        },
+        "old_string": {
+          "description": "The exact text to replace, matched verbatim including whitespace.",
+          "type": "string"
+        },
+        "path": {
+          "description": "File to edit; relative to the working directory or absolute. Must already exist.",
+          "type": "string"
+        },
+        "replace_all": {
+          "description": "Replace every occurrence instead of failing when old_string is ambiguous. Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "old_string",
+        "new_string"
+      ],
+      "type": "object"
+    }
+  }
+]
