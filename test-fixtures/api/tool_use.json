@@ -1,0 +1,40 @@
+{
+  "id": "msg_01ParallelToolUse",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-4-8",
+  "content": [
+    {
+      "type": "text",
+      "text": "I'll read both files for you."
+    },
+    {
+      "type": "tool_use",
+      "id": "toolu_01A",
+      "name": "read_file",
+      "input": {
+        "path": "src/main.rs"
+      }
+    },
+    {
+      "type": "tool_use",
+      "id": "toolu_01B",
+      "name": "read_file",
+      "input": {
+        "path": "src/lib.rs"
+      },
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 480,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 95,
+    "service_tier": "standard"
+  }
+}

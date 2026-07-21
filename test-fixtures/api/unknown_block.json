@@ -1,0 +1,28 @@
+{
+  "id": "msg_01UnknownBlockType",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-4-8",
+  "content": [
+    {
+      "type": "text",
+      "text": "Here is a diagram."
+    },
+    {
+      "type": "future_block_kind",
+      "data": {
+        "nested": [1, 2, 3]
+      },
+      "note": "a block type clank does not model yet"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 15,
+    "service_tier": "standard"
+  }
+}

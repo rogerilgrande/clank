@@ -1,0 +1,41 @@
+---
+source: src/api/types.rs
+expression: json
+---
+{
+  "model": "claude-opus-4-8",
+  "max_tokens": 1024,
+  "system": "You are a terse assistant.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "List the files in the current directory."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Calling list_files."
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_files",
+      "description": "List files in a directory.",
+      "input_schema": {
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
