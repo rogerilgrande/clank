@@ -1,0 +1,16 @@
+---
+source: src/tui/app.rs
+expression: "format!(\"{}\", terminal.backend())"
+---
+" clank  claude-test  /work/project                          "
+"Ask clank to do something. Enter sends · ? shows help · Esc "
+"quits.                                                      "
+"                                                            "
+"                                                            "
+"                                                            "
+"                                                            "
+"                                                            "
+" Enter send · ↑/↓ PgUp/PgDn scroll · ? help · Esc quit      "
+"┌ prompt ──────────────────────────────────────────────────┐"
+"│                                                          │"
+"└──────────────────────────────────────────────────────────┘"
