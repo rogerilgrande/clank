@@ -1,0 +1,41 @@
+meta:
+  name: history resume
+  description: >
+    run a prompt (recorded to a fresh session), capture its id, then resume that session with a
+    second prompt; the resumed request carries the first exchange and the same history log is
+    updated, the "prompt against an existing history file and update it" stretch goal.
+
+# Two text turns, served in order across the script's stub: step 1's run consumes the first,
+# step 2's resumed run consumes the second. The `sessions list` between them makes no model
+# call, so it does not consume a turn.
+model_turns:
+  - text: "Noted, I'll remember your favorite color is teal."
+  - text: "You told me your favorite color is teal."
+
+steps:
+  # Start a new session. `capture_session_id` reads the id back from `sessions list --json`
+  # after the step, since the generated id is not knowable when the script is written.
+  - name: start and record a session
+    args: ["run", "--prompt", "remember that my favorite color is teal"]
+    capture_session_id: true
+    expect:
+      exit_code: 0
+      request_count: 1
+      stdout_contains: teal
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }
+
+  # Resume it. The request must carry the prior exchange (user + assistant) plus the new
+  # prompt (three messages) proving the conversation was replayed, and the same history.jsonl
+  # is updated in place (not a new session).
+  - name: resume and update the same session
+    args: ["run", "--resume", "{session_id}", "--prompt", "what is my favorite color?"]
+    expect:
+      exit_code: 0
+      request_count: 1
+      last_request_min_messages: 3
+      stdout_contains: teal
+      files:
+        - path: ".clank/sessions/{session_id}/history.jsonl"
+          root: home
+          exists: true
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

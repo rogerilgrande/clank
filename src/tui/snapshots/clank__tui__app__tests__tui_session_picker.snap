@@ -1,0 +1,20 @@
+---
+source: src/tui/app.rs
+expression: "format!(\"{}\", terminal.backend())"
+---
+" clank  claude-test  /work/project                                    "
+"Ask clank to do something. Enter sends · ? shows help · Esc quits.    "
+"       ┌ sessions ────────────────────────────────────────────┐       "
+"       │Resume a session, or start a new one                  │       "
+"       │↑/↓ move · Enter select · Esc start new               │       "
+"       │                                                      │       "
+"       │▸ + new session                                       │       "
+"       │  read Cargo.toml  2023-11-14T22:15:00Z · s2-2-000000 │       "
+"       │  list the files  2023-11-14T22:13:20Z · s1-1-000000  │       "
+"       │                                                      │       "
+"       │                                                      │       "
+"       │                                                      │       "
+" Enter └──────────────────────────────────────────────────────┘       "
+"┌ prompt ────────────────────────────────────────────────────────────┐"
+"│                                                                    │"
+"└────────────────────────────────────────────────────────────────────┘"

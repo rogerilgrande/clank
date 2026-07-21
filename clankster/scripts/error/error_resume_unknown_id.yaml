@@ -1,0 +1,13 @@
+meta:
+  name: resume unknown id
+  description: resuming a session id that does not exist exits 1 with a helpful message, no model call, and no panic
+
+# No model_turns: the resume fails before any model call, so the loop is never entered.
+steps:
+  - name: resume a nonexistent session
+    args: ["run", "--resume", "does-not-exist", "--prompt", "hello"]
+    expect:
+      exit_code: 1
+      request_count: 0
+      stderr_contains: "no session with id"
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

@@ -1,0 +1,10 @@
+---
+source: src/session/history.rs
+expression: jsonl
+---
+{"type":"message","message":{"role":"user","content":"read Cargo.toml"},"ts":1700000000}
+{"type":"message","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01","name":"read_file","input":{"path":"."}}]},"ts":1700000001}
+{"type":"tool_run","tool_use_id":"toolu_01","name":"read_file","duration_ms":7,"is_error":false,"ts":1700000002}
+{"type":"approval","tool_use_id":"toolu_02","name":"shell","effect":"deny","reason":"no approver in headless mode","ts":1700000003}
+{"type":"note","text":"session resumed","ts":1700000004}
+{"type":"turn_finished","ts":1700000005}
