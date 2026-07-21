@@ -1,0 +1,42 @@
+meta:
+  name: subagent roundtrip
+  description: >
+    the model delegates a task to a subagent, a fresh clank with its own session and no view of
+    the parent's conversation. The parent calls the subagent tool; the child runs its own
+    read_file → answer loop against the SAME stub; the parent then incorporates the child's
+    result. The combined request sequence is scripted end to end, and afterwards two session
+    directories exist under ~/.clank/sessions (the parent's and the subagent's).
+
+# The COMBINED request sequence across this script's single stub, served in order:
+#   1. parent turn 1  → delegate to a subagent
+#   2. child  turn 1  → the subagent reads the seeded file (same tools, its own conversation)
+#   3. child  turn 2  → the subagent's final answer (becomes the parent's tool_result)
+#   4. parent turn 2  → the parent's final answer, built from the child's result
+# subagent and read_file both default to `allow`, so the whole roundtrip runs headless with no
+# approval prompt and no --approve-all.
+model_turns:
+  - tool_calls:
+      - { name: subagent, input: { prompt: "read readme.txt and report exactly what it says" } }
+  - tool_calls:
+      - { name: read_file, input: { path: "readme.txt" } }
+  - text: "The subagent read readme.txt: it says hello from clank."
+  - text: "A subagent read the file for me; it says hello from clank."
+
+files:
+  - { path: readme.txt, content: "hello from clank" }
+
+steps:
+  - name: delegate to a subagent and incorporate its answer
+    args: ["run", "--prompt", "use a subagent to read readme.txt, then tell me what it says"]
+    expect:
+      exit_code: 0
+      # Four model calls total: parent×2 (delegate, then finish) + child×2 (read, then answer).
+      request_count: 4
+      stdout_contains: "hello from clank"
+      files:
+        # The parent's session plus the subagent's own session: two dirs under sessions/.
+        - path: ".clank/sessions"
+          root: home
+          exists: true
+          min_entries: 2
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

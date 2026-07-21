@@ -1,0 +1,25 @@
+---
+source: src/tools/subagent.rs
+expression: "serde_json::to_string_pretty(&schema).unwrap()"
+---
+{
+  "name": "subagent",
+  "description": "Delegate a self-contained task to a subagent: a fresh clank instance with the SAME tools but NO access to this conversation. Because it cannot see your context, `prompt` must be a complete, standalone task that includes everything the subagent needs. The subagent runs its own tool-use loop and returns only its final answer as text, so use it to keep a focused sub-task (research a directory, draft a file, investigate a failure) out of your own context. Optional `max_turns` bounds its loop (default 25, capped at this agent's own budget). A subagent may itself use tools that require approval, and there is a hard limit on how deeply subagents can nest.",
+  "input_schema": {
+    "properties": {
+      "max_turns": {
+        "description": "Maximum model calls the subagent may make (default 25, capped at this agent's own max_turns).",
+        "minimum": 1,
+        "type": "integer"
+      },
+      "prompt": {
+        "description": "The complete, self-contained task for the subagent. It cannot see this conversation, so include all necessary context.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "type": "object"
+  }
+}
