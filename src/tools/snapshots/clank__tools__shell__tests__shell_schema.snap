@@ -1,0 +1,33 @@
+---
+source: src/tools/shell.rs
+expression: "serde_json::to_string_pretty(&schema).unwrap()"
+---
+{
+  "name": "shell",
+  "description": "Run a command-line program and return its exit code, stdout, and stderr. `command` is an argv ARRAY: command[0] is the executable and the rest are its literal arguments; there is NO shell, so pipes (`|`), globs (`*`), redirection (`>`), `&&`/`;`, and environment-variable expansion are NOT interpreted. To chain steps, make separate calls; to use a shell feature, run the program that provides it. `cwd` defaults to the working directory (relative paths resolve against it); `timeout_secs` defaults to 120 and is capped at 600. A non-zero exit code is returned normally (read it and react); it is not an error.",
+  "input_schema": {
+    "properties": {
+      "command": {
+        "description": "The command as an argv array (no shell): command[0] is the program, the rest are literal arguments.",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "type": "array"
+      },
+      "cwd": {
+        "description": "Working directory to run in; relative to the working directory or absolute. Defaults to the working directory.",
+        "type": "string"
+      },
+      "timeout_secs": {
+        "description": "Wall-clock timeout in seconds (default 120, capped at 600). The command is killed if it exceeds this.",
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command"
+    ],
+    "type": "object"
+  }
+}

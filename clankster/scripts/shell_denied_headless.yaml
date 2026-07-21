@@ -1,0 +1,38 @@
+meta:
+  name: shell denied in a headless run
+  description: >
+    a headless run without --approve-all denies the shell tool (the non-interactive approver
+    cannot ask), so the model sees the denial, finishes, and the run exits 0; an Approval (deny)
+    line is recorded in the session history.
+
+# Turn 1 asks to run a command; it is denied (never executed), and the model sees the denial
+# tool_result. Turn 2 is the final answer, echoing that it was blocked.
+model_turns:
+  - tool_calls:
+      - { name: shell, input: { command: ["echo", "hello"] } }
+  - text: "I could not run that; it was blocked by the approval gate."
+
+steps:
+  # No --approve-all: the shell call is denied. The run still completes (the model reacts to the
+  # denial and answers), so it exits 0. Capture the session id for the history check below.
+  - name: run without approval
+    args: ["run", "--prompt", "run echo hello for me"]
+    capture_session_id: true
+    expect:
+      exit_code: 0
+      request_count: 2
+      stdout_contains: "blocked by the approval gate"
+      stderr_contains: "denied"
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }
+
+  # The denial is recorded in history. `sessions list` makes no model call; it exists only to
+  # give the `{session_id}` file check (captured by the previous step) a step to run in.
+  - name: the denial is recorded in history
+    args: ["sessions", "list"]
+    expect:
+      request_count: 0
+      files:
+        - path: ".clank/sessions/{session_id}/history.jsonl"
+          root: home
+          contains: "deny"
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

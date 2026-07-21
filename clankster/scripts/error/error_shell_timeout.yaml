@@ -1,0 +1,22 @@
+meta:
+  name: shell timeout
+  description: >
+    a shell command that exceeds its timeout_secs is killed and reported as timed out. Run with
+    --approve-all so the timeout path actually executes; without it the headless approver would
+    deny the call first and the timeout would never fire (a vacuous pass). The model sees the
+    timeout and finishes; the run completes promptly and does not hang or panic.
+
+# Turn 1 runs `sleep 30` with a 1s timeout (killed after ~1s); turn 2 echoes what it saw.
+model_turns:
+  - tool_calls:
+      - { name: shell, input: { command: ["sleep", "30"], timeout_secs: 1 } }
+  - text: "The command exceeded its timeout and was terminated (it timed out)."
+
+steps:
+  - name: run a command that times out
+    args: ["run", "--approve-all", "--prompt", "sleep for a long time"]
+    expect:
+      exit_code: 0
+      request_count: 2
+      stdout_contains: "timed out"
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

@@ -1,0 +1,21 @@
+meta:
+  name: edit a file
+  description: model calls edit_file to replace an exact substring; the seeded file's contents change as expected
+
+model_turns:
+  - tool_calls:
+      - { name: edit_file, input: { path: "greeting.txt", old_string: "hello", new_string: "goodbye" } }
+  - text: "Replaced hello with goodbye."
+
+files:
+  - { path: greeting.txt, content: "hello world" }
+
+steps:
+  - name: run the agent
+    args: ["run", "--prompt", "change hello to goodbye in greeting.txt"]
+    expect:
+      exit_code: 0
+      request_count: 2
+      files:
+        - { path: greeting.txt, root: project, exists: true, contains: "goodbye world" }
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

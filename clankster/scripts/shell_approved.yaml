@@ -1,0 +1,20 @@
+meta:
+  name: shell approved with --approve-all
+  description: with --approve-all the shell tool runs; the touched file appears in the project dir
+
+# Turn 1 asks to run `touch`; turn 2 is the final answer once the tool result comes back.
+model_turns:
+  - tool_calls:
+      - { name: shell, input: { command: ["touch", "made-it.txt"] } }
+  - text: "Done, I created made-it.txt with touch."
+
+steps:
+  # --approve-all maps the shell `ask` to `allow`, so the command actually runs.
+  - name: run with --approve-all
+    args: ["run", "--approve-all", "--prompt", "create made-it.txt using touch"]
+    expect:
+      exit_code: 0
+      request_count: 2
+      files:
+        - { path: made-it.txt, root: project, exists: true }
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }
