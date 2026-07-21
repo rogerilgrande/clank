@@ -1,0 +1,14 @@
+# Rust build artifacts (Cargo.lock is committed: clank ships a binary)
+/target
+
+# macOS / editor noise
+.DS_Store
+*.swp
+.idea/
+
+# Local tooling config
+.claude/settings.local.json
+
+# Local scratch notes
+/notes/
+*.local.md
