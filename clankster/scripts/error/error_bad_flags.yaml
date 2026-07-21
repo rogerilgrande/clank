@@ -1,0 +1,12 @@
+meta:
+  name: bad flags
+  description: run without the required --prompt is a clap usage error (exit 2), not a panic
+
+steps:
+  - name: run with no prompt
+    args: ["run"]
+    expect:
+      exit_code: 2
+      stderr_contains: "--prompt"
+      request_count: 0
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

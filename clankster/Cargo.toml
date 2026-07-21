@@ -1,0 +1,27 @@
+[package]
+name = "clankster"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Dev-only YAML e2e harness that drives the compiled clank binary against a scripted stub Messages API server."
+publish = false
+
+[[bin]]
+name = "clankster"
+path = "src/main.rs"
+
+[dependencies]
+# The harness depends on the clank library only for `api::types`, to build stub responses
+# with the exact wire shapes clank itself parses. `default-features = false` keeps it from
+# force-enabling clank's future default features (e.g. the `tui` feature added later); it
+# tests the binary from outside, not the library's internals.
+clank = { path = "..", default-features = false }
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+tempfile = { workspace = true }
+tiny_http = { workspace = true }
+rayon = { workspace = true }
+regex = { workspace = true }

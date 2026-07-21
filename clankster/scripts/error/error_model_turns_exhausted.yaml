@@ -1,0 +1,20 @@
+meta:
+  name: model turns exhausted mid-loop
+  description: the scripted turns run out while the loop still expects another response; clank exits 1 without panicking
+
+# Only one scripted turn (a tool call), but no final text: after running the tool clank
+# calls the model again, the stub is exhausted, and the second call gets the 400.
+model_turns:
+  - tool_calls:
+      - { name: list_files, input: { path: "." } }
+
+steps:
+  - name: run until the stub is exhausted
+    args: ["run", "--prompt", "keep going until you finish"]
+    expect:
+      exit_code: 1
+      request_count: 2
+      any_of:
+        - { stderr_contains: "model_turns exhausted" }
+        - { stderr_contains: "400" }
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

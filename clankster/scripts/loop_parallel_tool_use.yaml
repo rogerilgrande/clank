@@ -1,0 +1,27 @@
+meta:
+  name: parallel tool use
+  description: one assistant turn requests two tools; clank runs both and completes the turn in one round-trip
+
+# Turn 1 has two tool_calls in a single assistant turn. End to end, this asserts clank
+# drives a parallel-tool-use turn to completion in exactly two model calls. The stub is
+# body-blind (request-body assertions are out of scope), so the finer invariant (that both
+# tool_result blocks return in ONE correlated user message, in call order) is pinned by
+# clank's own unit test `agent::tests::parallel_tool_uses_answered_in_one_message_in_order`,
+# which inspects the request bodies a mock client receives.
+model_turns:
+  - tool_calls:
+      - { name: list_files, input: { path: "." } }
+      - { name: read_file, input: { path: "note.txt" } }
+  - text: "Both tools ran and clank returned their results together."
+
+files:
+  - { path: note.txt, content: "note contents" }
+
+steps:
+  - name: run the agent
+    args: ["run", "--prompt", "list the files and read note.txt"]
+    expect:
+      exit_code: 0
+      stdout_contains: "Both tools ran"
+      request_count: 2
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

@@ -1,0 +1,13 @@
+meta:
+  name: doctor json
+  description: doctor --json exits 0 and emits the resolved config as a JSON object (no API call needed)
+
+steps:
+  # The string form is fine here: no argument contains spaces.
+  - name: doctor json
+    args: doctor --json
+    expect:
+      exit_code: 0
+      stdout_contains: "base_url"
+      request_count: 0
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

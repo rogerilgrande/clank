@@ -1,0 +1,25 @@
+meta:
+  name: two-turn file read
+  description: model lists files then reads one; clank loops correctly and returns the final text
+
+# Three scripted turns → clank makes three model calls (list_files, read_file, final text).
+model_turns:
+  - tool_calls:
+      - { name: list_files, input: { path: "." } }
+  - tool_calls:
+      - { name: read_file, input: { path: "hello.txt" } }
+  - text: "The file says hello."
+
+files:
+  - { path: hello.txt, content: "hello" }
+
+steps:
+  # The prompt has spaces, so the list form is required; the string form's naive
+  # whitespace split has no quoting support.
+  - name: run the agent
+    args: ["run", "--prompt", "read hello.txt and tell me what it says"]
+    expect:
+      exit_code: 0
+      stdout_contains: "hello"
+      request_count: 3
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

@@ -1,0 +1,18 @@
+meta:
+  name: no model turns
+  description: an empty model_turns list makes the stub answer the first call with its 400; clank exits 1 and reports the API error
+
+# No scripted turns: the very first request is past the (empty) list, so the stub returns
+# its non-retryable 400. clank does not retry a 400, so exactly one request is made.
+model_turns: []
+
+steps:
+  - name: run against an empty stub
+    args: ["run", "--prompt", "anything at all"]
+    expect:
+      exit_code: 1
+      request_count: 1
+      any_of:
+        - { stderr_contains: "model_turns exhausted" }
+        - { stderr_contains: "400" }
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

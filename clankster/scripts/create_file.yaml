@@ -1,0 +1,18 @@
+meta:
+  name: create a file
+  description: model calls create_file; the new file lands in the project dir with the expected contents
+
+model_turns:
+  - tool_calls:
+      - { name: create_file, input: { path: "out.txt", content: "created by clank" } }
+  - text: "Created out.txt."
+
+steps:
+  - name: run the agent
+    args: ["run", "--prompt", "create out.txt containing a greeting"]
+    expect:
+      exit_code: 0
+      request_count: 2
+      files:
+        - { path: out.txt, root: project, exists: true, contains: "created by clank" }
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }

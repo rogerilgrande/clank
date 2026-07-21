@@ -1,0 +1,16 @@
+meta:
+  name: missing api key
+  description: with no ANTHROPIC_API_KEY, clank run exits 3 with a fix-it hint and never panics
+
+# `no_api_key` suppresses the harness's usual ANTHROPIC_API_KEY, exercising clank's
+# missing-key path. clank fails before it ever contacts the stub, so no model_turns needed.
+no_api_key: true
+
+steps:
+  - name: run without a key
+    args: ["run", "--prompt", "hello"]
+    expect:
+      exit_code: 3
+      stderr_contains: "ANTHROPIC_API_KEY"
+      request_count: 0
+      not: { stderr_regex: "panic|RUST_BACKTRACE" }
