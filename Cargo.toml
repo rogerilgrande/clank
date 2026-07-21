@@ -1,0 +1,119 @@
+[package]
+name = "clank"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "A CLI agent harness for an Anthropic-compatible Messages API."
+
+[workspace]
+members = [".", "clankster"]
+# `default-members` keeps a bare `cargo run` / `cargo build` at the repo root on the
+# `clank` package, so a bare `cargo run` still launches `clank`. The dev-only
+# `clankster` e2e harness is built explicitly (`cargo build --workspace --bins`, see the
+# justfile `e2e` recipe).
+default-members = ["."]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+
+# Every dependency the plan commits to is declared once here; package targets opt in
+# with `{ workspace = true }`. Declared-but-unused entries are intentional; later
+# work enables them without editing this table again (see PLAN.md §5).
+[workspace.dependencies]
+# Runtime
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "process", "signal", "net"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+async-trait = "0.1"
+reqwest = { version = "0.12", features = ["json"] }
+# Unix-only: `killpg` so the exec helper's timeout kills the child's whole process group,
+# not just the direct child (std can spawn into a group but cannot signal one).
+nix = { version = "0.30", default-features = false, features = ["signal"] }
+# Feature `tui`: crossterm pinned to ratatui 0.29's version, `event-stream`
+# enabled so the re-exported crossterm gains it via feature unification.
+ratatui = "0.29"
+crossterm = { version = "0.28", features = ["event-stream"] }
+futures-util = "0.3"
+# Feature `server`
+axum = "0.8"
+tokio-stream = "0.1"
+
+# Dev / test
+mockall = "0.13"
+wiremock = "0.6"
+insta = "1"
+proptest = "1"
+tempfile = "3"
+pretty_assertions = "1"
+# `clankster` dev-only harness
+serde_yaml = "0.9"
+tiny_http = "0.12"
+rayon = "1"
+regex = "1"
+
+# Feature flags. `tui` is default-on so a bare `cargo run` opens the terminal UI; a
+# `--no-default-features` build drops it (and its deps) and no-args prints a clear error.
+# `crossterm` is a direct dep with `event-stream` (declared in [workspace.dependencies]):
+# ratatui 0.29 does not re-export that feature, so `crossterm::event::EventStream` only
+# exists once we enable it here, and cargo feature unification then applies it to ratatui's
+# own re-exported crossterm too.
+[features]
+default = ["tui"]
+tui = ["dep:ratatui", "dep:crossterm", "dep:futures-util"]
+# Feature `server` (piece 10, optional, off by default): `clank serve`, an axum HTTP/SSE
+# server owning sessions and running loops, with `session::Event` as the streaming wire
+# format. `axum` is the web framework; `tokio-stream`'s `ReceiverStream` bridges the SSE
+# body. The remote *client* (`clank --server <url>`) needs neither; it is plain `reqwest`
+# under the default `tui` build, so attaching a TUI does not require this feature.
+server = ["dep:axum", "dep:tokio-stream"]
+
+# This package opts in only to what it actually uses.
+[dependencies]
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+reqwest = { workspace = true }
+async-trait = { workspace = true }
+# The `script` tool writes the model's code to a temp `.py` file before running python3;
+# `tempfile` provides the auto-cleaning `NamedTempFile` guard. A runtime dep (also used by
+# tests), not dev-only, from piece 09 on.
+tempfile = { workspace = true }
+# Feature `tui`
+ratatui = { workspace = true, optional = true }
+crossterm = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
+# Feature `server`
+axum = { workspace = true, optional = true }
+tokio-stream = { workspace = true, optional = true }
+
+# The exec helper's group kill (`tools/exec.rs`); process groups are a Unix concept, so the
+# dependency is scoped to Unix targets rather than stubbed everywhere else.
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true }
+
+[dev-dependencies]
+insta = { workspace = true }
+pretty_assertions = { workspace = true }
+mockall = { workspace = true }
+wiremock = { workspace = true }
+proptest = { workspace = true }
+# For the `server`-feature integration test (`tests/server.rs`): an in-process HTTP client
+# (reqwest), the async-trait macro to hand-write a scripted `ModelClient`, and tokio/serde_json
+# to drive the axum app on an ephemeral port. These are already runtime deps; integration-test
+# crates only see dev-dependencies, so they are repeated here.
+tokio = { workspace = true }
+reqwest = { workspace = true }
+async-trait = { workspace = true }
+serde_json = { workspace = true }
